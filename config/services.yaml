@@ -1,0 +1,22 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\CurrencyConverter\Client\FreeCurrencyApiClient:
+        arguments:
+            $apiKey: '%env(FREECURRENCYAPI_KEY)%'
+
+    # Swap the active client here:
+    #   - FreeCurrencyApiClient: full currency list, requires API key from freecurrencyapi.com
+    #   - FrankfurterApiClient:  ~30 currencies (ECB data), no API key needed
+    App\CurrencyConverter\Client\ExchangeRateClientInterface: '@App\CurrencyConverter\Client\FreeCurrencyApiClient'

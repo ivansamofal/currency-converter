@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exchange Rates</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, sans-serif; background: #f5f7fa; color: #1a1a2e; padding: 2rem; }
+        h1 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+        .meta { font-size: 0.85rem; color: #666; margin-bottom: 1.5rem; }
+        table { width: 100%; border-collapse: collapse; background: #fff;
+                box-shadow: 0 1px 3px rgba(0,0,0,.1); border-radius: 8px; overflow: hidden; }
+        thead { background: #2d3748; color: #fff; }
+        th, td { padding: .75rem 1rem; text-align: left; font-size: .9rem; }
+        tbody tr:nth-child(even) { background: #f9fafb; }
+        tbody tr:hover { background: #eef2ff; }
+        .code { font-weight: 600; font-family: monospace; }
+        .rate { font-family: monospace; color: #2b6cb0; }
+        .updated { color: #718096; font-size: .8rem; }
+        .empty { text-align: center; padding: 3rem; color: #718096; }
+        .badge { display: inline-block; padding: .2rem .5rem; border-radius: 4px;
+                 font-size: .75rem; font-weight: 600; background: #e2e8f0; color: #4a5568; }
+        .actions { margin-bottom: 1rem; }
+        .btn { display: inline-block; padding: .5rem 1rem; background: #4f46e5; color: #fff;
+               border-radius: 6px; text-decoration: none; font-size: .875rem; }
+    </style>
+</head>
+<body>
+
+<h1>Exchange Rates</h1>
+
+{% if rates is not empty %}
+    {% set lastUpdate = rates|first.updatedAt %}
+    <p class="meta">
+        Last updated: <strong>{{ lastUpdate|date('Y-m-d H:i:s') }} UTC</strong>
+        &nbsp;·&nbsp; {{ rates|length }} pairs stored
+    </p>
+{% endif %}
+
+<div class="actions">
+    <a href="{{ path('admin_exchange_rates_index') }}" class="btn">↻ Refresh</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Base</th>
+            <th>Target</th>
+            <th>Rate (1 Base = ? Target)</th>
+            <th>Updated At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if rates is empty %}
+            <tr>
+                <td colspan="4" class="empty">
+                    No exchange rates found.<br>
+                    Run <code>bin/console currency:rates:update</code> to fetch them.
+                </td>
+            </tr>
+        {% else %}
+            {% for rate in rates %}
+                <tr>
+                    <td>
+                        <span class="code">{{ rate.baseCurrency.code }}</span>
+                        <span class="badge">{{ rate.baseCurrency.name }}</span>
+                    </td>
+                    <td>
+                        <span class="code">{{ rate.targetCurrency.code }}</span>
+                        <span class="badge">{{ rate.targetCurrency.name }}</span>
+                    </td>
+                    <td class="rate">{{ rate.rate }}</td>
+                    <td class="updated">{{ rate.updatedAt|date('Y-m-d H:i:s') }}</td>
+                </tr>
+            {% endfor %}
+        {% endif %}
+    </tbody>
+</table>
+
+</body>
+</html>
